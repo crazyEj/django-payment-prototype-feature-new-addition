@@ -29,7 +29,7 @@ from django_ratelimit.decorators import ratelimit
 from django.urls import reverse
 from django.utils import timezone
 
-from .emailer import send_payment_success_email
+from .emailer import send_payment_success_email, send_payment_rejected_email, send_receipt_uploaded_email
 from .forms import PaymentInitiateForm
 from .gateways import get_gateway
 from .models import Course, Notification, Payment, Receipt, Student, StudentNotification
@@ -395,6 +395,10 @@ def finance_upload_proof(request, payment_id):
             )
             
             messages.success(request, 'Proof of payment uploaded successfully. Please wait for verification.')
+
+            # Email student (confirmation) + admin (action required alert)
+            send_receipt_uploaded_email(payment)
+
             return redirect('payment_result', payment_id=payment.id)
         else:
             messages.error(request, 'Please select a file to upload.')
@@ -462,7 +466,10 @@ def admin_reject_payment(request, payment_id):
                 f"proof of payment or contact support."
             ),
         )
-        
+
+        # Send rejection email to student
+        send_payment_rejected_email(payment)
+
         return JsonResponse({'status': 'success', 'message': 'Payment rejected.'})
     return JsonResponse({'status': 'invalid method'}, status=405)
 

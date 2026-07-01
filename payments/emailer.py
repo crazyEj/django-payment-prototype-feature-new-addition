@@ -83,6 +83,198 @@ def _brevo_request(to, subject, text, html=None, from_email=None, from_name=None
         return False
 
 
+def send_receipt_uploaded_email(payment):
+    """
+    Send an email to the admin when a student uploads a bank transfer receipt.
+    Also sends a confirmation to the student that their receipt was received
+    and is under review.
+    """
+    student = payment.student
+    student_email = student.user.email
+    student_name = student.user.get_full_name() or student.user.username
+
+    # Confirmation to student
+    student_subject = f'Receipt Received — {payment.course.code}'
+    student_text = (
+        f'Hi {student_name},\n\n'
+        f'We\'ve received your proof of payment for {payment.course.code} — '
+        f'{payment.course.name}.\n\n'
+        f'Invoice #: {payment.invoice_number}\n'
+        f'Amount: {payment.currency} {payment.amount:,.2f}\n\n'
+        f'Our finance team will review your receipt shortly. '
+        f'You\'ll receive another email once it\'s verified.\n\n'
+        f'Thank you!'
+    )
+    student_html = (
+        f'<p>Hi {student_name},</p>'
+        f'<p>We\'ve received your proof of payment for <strong>'
+        f'{payment.course.code} — {payment.course.name}</strong>.</p>'
+        f'<p>Invoice #: {payment.invoice_number}<br>'
+        f'Amount: {payment.currency} {payment.amount:,.2f}</p>'
+        f'<p>Our finance team will review your receipt shortly. '
+        f'You\'ll receive another email once it\'s verified.</p>'
+        f'<p>Thank you!</p>'
+    )
+
+    sent_to_student = False
+    if student_email:
+        sent_to_student = _brevo_request(
+            to=student_email,
+            subject=student_subject,
+            text=student_text,
+            html=student_html,
+        )
+    else:
+        logger.warning(
+            'Student %s has no email; skipping receipt upload confirmation '
+            'for payment %s.', student.student_id, payment.id,
+        )
+
+    # Alert to admin
+    admin_email = settings.ADMIN_NOTIFICATION_EMAIL
+    sent_to_admin = False
+    if admin_email:
+        admin_subject = f'[Action Required] Receipt uploaded — {payment.course.code}'
+        admin_text = (
+            f'Student {student_name} ({student.student_id}) has uploaded '
+            f'a proof of payment for {payment.course.code} — '
+            f'{payment.course.name} and is awaiting verification.\n\n'
+            f'Invoice #: {payment.invoice_number}\n'
+            f'Amount: {payment.currency} {payment.amount:,.2f}\n'
+            f'Payment ID: {payment.id}\n'
+            f'Student email: {student_email or "N/A"}\n\n'
+            f'Please log in to the admin panel to approve or reject.'
+        )
+        sent_to_admin = _brevo_request(
+            to=admin_email,
+            subject=admin_subject,
+            text=admin_text,
+        )
+    else:
+        logger.warning(
+            'ADMIN_NOTIFICATION_EMAIL not set; skipping admin alert for '
+            'receipt upload on payment %s.', payment.id,
+        )
+
+    return sent_to_student, sent_to_admin
+
+
+def send_payment_rejected_email(payment):
+    """
+    Send an email to the student when their bank transfer receipt is rejected.
+    """
+    student = payment.student
+    student_email = student.user.email
+    student_name = student.user.get_full_name() or student.user.username
+
+    subject = f'Receipt Not Verified — {payment.course.code}'
+    text = (
+        f'Hi {student_name},\n\n'
+        f'Unfortunately your proof of payment for {payment.course.code} — '
+        f'{payment.course.name} could not be verified.\n\n'
+        f'Invoice #: {payment.invoice_number}\n'
+        f'Amount: {payment.currency} {payment.amount:,.2f}\n\n'
+        f'Please double-check your receipt and re-upload, or contact '
+        f'support if you believe this is an error.\n\n'
+        f'Thank you.'
+    )
+    html = (
+        f'<p>Hi {student_name},</p>'
+        f'<p>Unfortunately your proof of payment for <strong>'
+        f'{payment.course.code} — {payment.course.name}</strong> '
+        f'could not be verified.</p>'
+        f'<p>Invoice #: {payment.invoice_number}<br>'
+        f'Amount: {payment.currency} {payment.amount:,.2f}</p>'
+        f'<p>Please double-check your receipt and re-upload, or contact '
+        f'support if you believe this is an error.</p>'
+        f'<p>Thank you.</p>'
+    )
+
+    if student_email:
+        return _brevo_request(to=student_email, subject=subject, text=text, html=html)
+    else:
+        logger.warning(
+            'Student %s has no email; skipping rejection email for '
+            'payment %s.', student.student_id, payment.id,
+        )
+        return False
+    """
+    Send a payment confirmation email to the student, and a copy of the
+    notification to the admin inbox. Designed to be called right after a
+    payment's status is set to VERIFIED.
+
+    Safe to call even if email isn't configured: failures are logged, not
+    raised, so they never break the calling view's response.
+    """
+    student = payment.student
+    student_email = student.user.email
+    student_name = student.user.get_full_name() or student.user.username
+
+    subject = f'Payment Confirmed — {payment.course.code}'
+    student_text = (
+        f'Hi {student_name},\n\n'
+        f'We\'ve confirmed your payment of {payment.currency} '
+        f'{payment.amount:,.2f} for {payment.course.code} — '
+        f'{payment.course.name}.\n\n'
+        f'Invoice #: {payment.invoice_number}\n'
+        f'Payment ID: {payment.id}\n\n'
+        f'Your receipt is available in your student portal under '
+        f'Payment History.\n\n'
+        f'Thank you!'
+    )
+    student_html = (
+        f'<p>Hi {student_name},</p>'
+        f'<p>We\'ve confirmed your payment of <strong>{payment.currency} '
+        f'{payment.amount:,.2f}</strong> for <strong>{payment.course.code} '
+        f'— {payment.course.name}</strong>.</p>'
+        f'<p>Invoice #: {payment.invoice_number}<br>'
+        f'Payment ID: {payment.id}</p>'
+        f'<p>Your receipt is available in your student portal under '
+        f'Payment History.</p>'
+        f'<p>Thank you!</p>'
+    )
+
+    sent_to_student = False
+    if student_email:
+        sent_to_student = _brevo_request(
+            to=student_email,
+            subject=subject,
+            text=student_text,
+            html=student_html,
+        )
+    else:
+        logger.warning(
+            'Student %s has no email on file; skipping confirmation email '
+            'for payment %s.', student.student_id, payment.id,
+        )
+
+    admin_email = settings.ADMIN_NOTIFICATION_EMAIL
+    sent_to_admin = False
+    if admin_email:
+        admin_subject = f'[Admin Copy] Payment received — {payment.course.code}'
+        admin_text = (
+            f'Student {student_name} ({student.student_id}) paid '
+            f'{payment.currency} {payment.amount:,.2f} for '
+            f'{payment.course.code} — {payment.course.name}.\n\n'
+            f'Invoice #: {payment.invoice_number}\n'
+            f'Payment ID: {payment.id}\n'
+            f'Gateway: {payment.gateway_name}\n'
+            f'Student email: {student_email or "N/A"}'
+        )
+        sent_to_admin = _brevo_request(
+            to=admin_email,
+            subject=admin_subject,
+            text=admin_text,
+        )
+    else:
+        logger.warning(
+            'ADMIN_NOTIFICATION_EMAIL is not set; skipping admin copy for '
+            'payment %s.', payment.id,
+        )
+
+    return sent_to_student, sent_to_admin
+
+
 def send_payment_success_email(payment):
     """
     Send a payment confirmation email to the student, and a copy of the
