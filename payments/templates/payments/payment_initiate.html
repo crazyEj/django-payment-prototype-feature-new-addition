@@ -1,0 +1,75 @@
+{% extends 'payments/base.html' %}
+{% load static %}
+
+{% block title %}Confirm Payment — Payment Gateway Test{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="receipt-container" data-animate>
+
+    <!-- Heading -->
+    <div class="text-center mb-4">
+      <i class="bi bi-shield-lock" style="font-size: 2.5rem; color: #1a1a2e;"></i>
+      <h3 class="fw-bold mt-2">Confirm Payment</h3>
+      <p class="text-muted">Review the details below before proceeding</p>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="info-row">
+      <span class="info-label">Course</span>
+      <span class="info-value">{{ course.code }} — {{ course.name }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Amount</span>
+      <span class="info-value course-fee">₱{{ course.fee|floatformat:2 }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Currency</span>
+      <span class="info-value">PHP (Philippine Peso)</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Student</span>
+      <span class="info-value">{{ request.user.get_full_name }}</span>
+    </div>
+
+    <!-- Confirmation Form -->
+    <form method="POST" onsubmit="return confirmPayment();" class="mt-4">
+      {% csrf_token %}
+
+      <h5 class="fw-bold mb-3">Select Payment Method</h5>
+      <div class="mb-4">
+        {% for radio in form.gateway %}
+          <div class="form-check custom-radio-card mb-2 p-3 border rounded">
+            {{ radio.tag }}
+            <label class="form-check-label ms-2 fw-medium w-100 cursor-pointer" for="{{ radio.id_for_label }}">
+              {{ radio.choice_label }}
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-check mb-4 mt-4">
+        <input class="form-check-input" type="checkbox" name="confirm" id="{{ form.confirm.id_for_label }}" required>
+        <label class="form-check-label fw-medium" for="{{ form.confirm.id_for_label }}">
+          I confirm that I want to proceed with this payment
+        </label>
+      </div>
+
+      <div class="d-flex flex-column flex-sm-row gap-3">
+        <button type="submit" class="btn btn-primary-custom flex-grow-1">
+          <i class="bi bi-lock me-1"></i> Proceed to Payment Gateway
+        </button>
+        <a href="{% url 'course_list' %}" class="btn btn-outline-secondary flex-grow-1">
+          <i class="bi bi-arrow-left me-1"></i> Cancel
+        </a>
+      </div>
+
+      <p class="text-muted text-center mt-3 mb-0" style="font-size: 0.85rem;">
+        <i class="bi bi-info-circle me-1"></i>
+        You will be redirected to the payment gateway to complete your transaction.
+      </p>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

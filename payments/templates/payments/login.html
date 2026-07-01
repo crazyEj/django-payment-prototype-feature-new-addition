@@ -1,0 +1,47 @@
+{% extends "payments/base.html" %}
+
+{% block title %}Sign In — Payment Gateway Test Portal{% endblock %}
+
+{% block content %}
+<section class="ep-section ep-section-sm">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-xl-4">
+        <div class="ep-card" id="login-card">
+          <div class="ep-card-header-section text-center">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </div>
+          <div class="ep-card-body">
+            <form method="post" id="login-form">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="ep-label" for="id_username">Username</label>
+                <input type="text" name="username" id="id_username" class="ep-input" required autofocus />
+              </div>
+              <div class="mb-4">
+                <label class="ep-label" for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" class="ep-input" required />
+              </div>
+
+              {% if form.errors %}
+              <div class="ep-field-error mb-3">Invalid username or password. Please try again.</div>
+              {% endif %}
+
+              {% if next %}
+              <input type="hidden" name="next" value="{{ next }}" />
+              {% endif %}
+
+              <button type="submit" class="btn ep-btn-primary w-100" id="login-submit-btn">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+              </button>
+            </form>
+            <p class="text-center mt-3 ep-auth-switch">
+              Don't have an account? <a href="{% url 'payments:register' %}">Register</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

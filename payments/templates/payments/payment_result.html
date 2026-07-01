@@ -1,0 +1,116 @@
+{% extends 'payments/base.html' %}
+{% load static %}
+
+{% block title %}Payment Result — Payment Gateway Test{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="receipt-container" data-animate>
+
+    {% if payment.status == 'VERIFIED' %}
+    <!-- ======== Success State ======== -->
+    <div class="text-center mb-4">
+      <i class="bi bi-check-circle-fill result-icon success"></i>
+      <h3 class="fw-bold text-success">Payment Successful!</h3>
+      <p class="text-muted">Your payment has been verified and processed</p>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Receipt Number</span>
+      <span class="info-value" style="font-family: monospace;">{{ receipt.receipt_number }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Amount</span>
+      <span class="info-value course-fee">₱{{ payment.amount|floatformat:2 }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Course</span>
+      <span class="info-value">{{ payment.course.code }} — {{ payment.course.name }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Date</span>
+      <span class="info-value">{{ payment.created_at|date:'F d, Y \a\t h:i A' }}</span>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+      <a href="{% url 'receipt_view' receipt.receipt_number %}" class="btn btn-primary-custom flex-grow-1">
+        <i class="bi bi-receipt me-1"></i> View Receipt
+      </a>
+      <a href="{% url 'receipt_download' receipt.receipt_number %}" class="btn btn-outline-dark flex-grow-1">
+        <i class="bi bi-download me-1"></i> Download PDF
+      </a>
+    </div>
+
+    {% elif payment.status == 'FAILED' %}
+    <!-- ======== Failed State ======== -->
+    <div class="text-center mb-4">
+      <i class="bi bi-x-circle-fill result-icon failed"></i>
+      <h3 class="fw-bold text-danger">Payment Failed</h3>
+      <p class="text-muted">
+        Unfortunately, your payment could not be completed. No charges have been made to your account.
+        Please try again or contact support if the issue persists.
+      </p>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+      <a href="{% url 'course_list' %}" class="btn btn-primary-custom flex-grow-1">
+        <i class="bi bi-arrow-clockwise me-1"></i> Try Again
+      </a>
+    </div>
+
+    {% endif %}
+
+    <!-- Common: Back to Courses -->
+    <div class="text-center mt-4">
+      <a href="{% url 'course_list' %}" class="text-muted text-decoration-none">
+        <i class="bi bi-arrow-left me-1"></i> Back to Courses
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if payment.status == 'VERIFIED' and not request.user.is_staff %}
+<script>
+  // Fire an immediate success toast as soon as the result page loads.
+  // student_notifications.js handles polling; this covers the instant moment.
+  (function () {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    function makeToast(title, msg) {
+      const toast = document.createElement('div');
+      toast.className = 'notif-toast student-toast';
+      toast.innerHTML = [
+        '<div class="notif-toast-header">',
+        '  <div class="notif-toast-icon"><i class="bi bi-bell-fill"></i></div>',
+        '  <strong>' + title + '</strong>',
+        '  <button class="notif-toast-close" aria-label="Close">&times;</button>',
+        '</div>',
+        '<div class="notif-toast-body">' + msg + '</div>',
+        '<div class="notif-toast-time"><i class="bi bi-clock me-1"></i>Just now</div>',
+      ].join('');
+      container.appendChild(toast);
+      requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+      toast.querySelector('.notif-toast-close').addEventListener('click', () => dismiss(toast));
+      setTimeout(() => dismiss(toast), 7000);
+    }
+
+    function dismiss(toast) {
+      toast.classList.remove('show');
+      toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+    }
+
+    // Small delay so the page renders fully before the toast slides in
+    setTimeout(function () {
+      makeToast(
+        '&#127881; Payment Successful!',
+        'Your payment of &#8369;{{ payment.amount|floatformat:2 }} for <strong>{{ payment.course.code }}</strong> has been verified. Your receipt is ready!'
+      );
+    }, 600);
+  })();
+</script>
+{% endif %}
+{% endblock %}

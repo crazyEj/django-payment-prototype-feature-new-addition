@@ -1,0 +1,46 @@
+{% extends "payments/base.html" %}
+
+{% block title %}Register — Payment Gateway Test Portal{% endblock %}
+
+{% block content %}
+<section class="ep-section ep-section-sm">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-xl-5">
+        <div class="ep-card" id="register-card">
+          <div class="ep-card-header-section text-center">
+            <i class="bi bi-person-plus-fill me-2"></i>Create Student Account
+          </div>
+          <div class="ep-card-body">
+            <form method="post" id="register-form">
+              {% csrf_token %}
+              {% for field in form %}
+              <div class="mb-3">
+                <label class="ep-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <input
+                  type="{{ field.field.widget.input_type }}"
+                  name="{{ field.html_name }}"
+                  id="{{ field.id_for_label }}"
+                  class="ep-input {% if field.errors %}ep-input-error{% endif %}"
+                  {% if field.value %}value="{{ field.value }}"{% endif %}
+                  {% if field.field.required %}required{% endif %}
+                />
+                {% if field.errors %}
+                <div class="ep-field-error mt-1">{{ field.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              <button type="submit" class="btn ep-btn-primary w-100 mt-2" id="register-submit-btn">
+                <i class="bi bi-person-check me-2"></i>Create Account
+              </button>
+            </form>
+            <p class="text-center mt-3 ep-auth-switch">
+              Already have an account? <a href="{% url 'login' %}">Sign in</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

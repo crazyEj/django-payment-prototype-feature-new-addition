@@ -1,0 +1,62 @@
+{% extends 'payments/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white text-center py-4 border-0">
+          <h2 class="mb-0 text-primary">Bank Transfer Instructions</h2>
+        </div>
+        
+        <div class="card-body px-4 px-md-5 pb-5">
+          <p class="text-center text-muted mb-4">Please transfer the exact amount below to complete your enrollment for <strong>{{ payment.course.name }}</strong>.</p>
+          
+          <div class="alert alert-info">
+            <h5 class="alert-heading">Transfer Details</h5>
+            <hr>
+            <p class="mb-1"><strong>Invoice Number:</strong> {{ payment.invoice_number }}</p>
+            <p class="mb-1"><strong>Amount Due:</strong> {{ payment.currency }} {{ payment.amount }}</p>
+          </div>
+
+          <div class="mb-4">
+            <h5>Bank Accounts</h5>
+            <div class="list-group">
+              <div class="list-group-item">
+                <h6 class="mb-1">BDO Unibank</h6>
+                <p class="mb-1 small">Account Name: Payment Gateway Test Platform Inc.</p>
+                <p class="mb-0 small">Account Number: 0012-3456-7890</p>
+              </div>
+              <div class="list-group-item">
+                <h6 class="mb-1">BPI (Bank of the Philippine Islands)</h6>
+                <p class="mb-1 small">Account Name: Payment Gateway Test Platform Inc.</p>
+                <p class="mb-0 small">Account Number: 0987-6543-21</p>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+          <h5 class="mt-4 mb-3">Upload Proof of Payment</h5>
+          <p class="small text-muted">Upload a screenshot or photo of your deposit slip/transfer confirmation. Supported formats: .jpg, .png, .pdf.</p>
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+              <label for="proof" class="form-label visually-hidden">Proof of Payment</label>
+              <input class="form-control" type="file" id="proof" name="proof" accept=".jpg,.jpeg,.png,.pdf" required>
+            </div>
+            
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">Submit Proof of Payment</button>
+              <a href="{% url 'course_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

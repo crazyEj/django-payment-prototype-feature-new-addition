@@ -1,0 +1,109 @@
+{% extends 'payments/base.html' %}
+{% load static %}
+
+{% block title %}Receipt {{ receipt.receipt_number }} — Payment Gateway Test{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="receipt-container" data-animate>
+
+    <!-- ======== Receipt Header ======== -->
+    <div class="receipt-header">
+      <h2><i class="bi bi-receipt-cutoff me-2"></i>PAYMENT RECEIPT</h2>
+      <p>Educational Platform — Official Receipt</p>
+      <hr>
+    </div>
+
+    <!-- ======== Receipt Details ======== -->
+    <div class="mb-4">
+      <h6 class="section-title">Receipt Details</h6>
+
+      <div class="info-row">
+        <span class="info-label">Receipt Number</span>
+        <span class="info-value" style="font-family: monospace;">{{ receipt.receipt_number }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Date Issued</span>
+        <span class="info-value">{{ receipt.issued_at|date:'F d, Y \a\t h:i A' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Payment Reference</span>
+        <span class="info-value" style="font-family: monospace;">{{ receipt.payment.id|truncatechars:13 }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Gateway Reference</span>
+        <span class="info-value" style="font-family: monospace;">{{ receipt.payment.gateway_ref }}</span>
+      </div>
+    </div>
+
+    <!-- ======== Student Information ======== -->
+    <div class="mb-4">
+      <h6 class="section-title">Student Information</h6>
+
+      <div class="info-row">
+        <span class="info-label">Student Name</span>
+        <span class="info-value">{{ receipt.payment.student.user.get_full_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Student ID</span>
+        <span class="info-value" style="font-family: monospace;">{{ receipt.payment.student.student_id }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Program</span>
+        <span class="info-value">{{ receipt.payment.student.program }}</span>
+      </div>
+    </div>
+
+    <!-- ======== Payment Details ======== -->
+    <div class="mb-4">
+      <h6 class="section-title">Payment Details</h6>
+
+      <div class="info-row">
+        <span class="info-label">Course</span>
+        <span class="info-value">{{ receipt.payment.course.code }} — {{ receipt.payment.course.name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Amount</span>
+        <span class="info-value course-fee">₱{{ receipt.payment.amount|floatformat:2 }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Payment Method</span>
+        <span class="info-value">{{ receipt.payment.gateway_name|title }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Payment Date</span>
+        <span class="info-value">{{ receipt.payment.created_at|date:'F d, Y \a\t h:i A' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Verified At</span>
+        <span class="info-value">{{ receipt.payment.verified_at|date:'F d, Y \a\t h:i A' }}</span>
+      </div>
+    </div>
+
+    <!-- ======== Verified Stamp ======== -->
+    <div class="text-center my-4">
+      <span class="receipt-stamp">✓ VERIFIED</span>
+    </div>
+
+    <!-- ======== Footer Note ======== -->
+    <p class="text-center text-muted mb-4" style="font-size: 0.85rem;">
+      <i class="bi bi-info-circle me-1"></i>
+      This is a system-generated receipt. No signature is required.
+    </p>
+
+    <!-- ======== Action Buttons (hidden on print) ======== -->
+    <div class="d-flex flex-column flex-sm-row gap-3 no-print">
+      <button type="button" class="btn btn-primary-custom flex-grow-1" onclick="printReceipt();">
+        <i class="bi bi-printer me-1"></i> Print Receipt
+      </button>
+      <a href="{% url 'receipt_download' receipt.receipt_number %}" class="btn btn-outline-dark flex-grow-1">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+      </a>
+      <a href="{% url 'payment_history' %}" class="btn btn-outline-secondary flex-grow-1">
+        <i class="bi bi-arrow-left me-1"></i> Back to History
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

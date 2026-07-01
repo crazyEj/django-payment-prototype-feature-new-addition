@@ -1,0 +1,65 @@
+{% extends 'payments/base.html' %}
+
+{% block title %}Log in — Payment Gateway Test{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="card shadow-lg border-0 rounded-4" style="max-width: 400px; width: 100%; background: linear-gradient(145deg, #ffffff, #f3f4f6);">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-3 shadow-sm" style="width: 60px; height: 60px; font-size: 1.8rem;">
+          <i class="bi bi-person-lock"></i>
+        </div>
+        <h2 class="fw-bold text-dark mb-1">Welcome Back</h2>
+        <p class="text-muted small">Sign in to your Payment Gateway Test account</p>
+      </div>
+
+      {% if form.errors %}
+      <div class="alert alert-danger rounded-3 small py-2 px-3 shadow-sm border-0 d-flex align-items-center">
+        <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+        <div>Invalid username or password. Please try again.</div>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="form-floating mb-3">
+          <input type="text" name="username" class="form-control rounded-3 border-0 shadow-sm" id="id_username" placeholder="Username" required autofocus>
+          <label for="id_username" class="text-muted">Username</label>
+        </div>
+        
+        <div class="form-floating mb-4">
+          <input type="password" name="password" class="form-control rounded-3 border-0 shadow-sm" id="id_password" placeholder="Password" required>
+          <label for="id_password" class="text-muted">Password</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold shadow hover-lift" style="transition: transform 0.2s, box-shadow 0.2s;">
+          <i class="bi bi-box-arrow-in-right me-2"></i> Log In
+        </button>
+        <input type="hidden" name="next" value="{{ next|default:'/' }}">
+      </form>
+
+      <div class="text-center mt-4">
+        <p class="small text-muted mb-0">Testing accounts:</p>
+        <div class="d-flex justify-content-center gap-3 mt-1">
+          <span class="badge bg-light text-dark border border-secondary">admin / adminpass</span>
+          <span class="badge bg-light text-dark border border-secondary">student / student123</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+  }
+  .form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+  }
+</style>
+{% endblock %}
